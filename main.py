@@ -1,7 +1,10 @@
 import pygame
 from constants import *
-from logger import log_state
+from logger import log_state, log_event
 from player import *
+from asteroid import *
+from asteroidfield import *
+import sys
 
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
@@ -11,15 +14,32 @@ def main():
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
-    #Two Groups
+    #Two Groups for Player class
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
+
+    #Group for Asteroids class
+    asteroids = pygame.sprite.Group()
+
+    #Group for AsteroidField class
+    Asteroid_field_group = pygame.sprite.Group()
+
 
     #Add Player class to the two groups
     Player.containers = (updatable, drawable)
 
+    #Add Asteroids class to the groups
+    Asteroid.containers = (asteroids, updatable, drawable)
+
+    #Add AsteroidField class to group
+    AsteroidField.containers = (updatable)
+
+
     #Player object
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+
+    #AsteroidField object
+    asteroid_field = AsteroidField()
 
     clock = pygame.time.Clock()
     dt = 0.0 
@@ -38,9 +58,15 @@ def main():
 
         pygame.display.flip()
         dt = clock.tick(60) / 1000
-        
+
         # player.update(dt) -> instead we will call the methods on the groups
         updatable.update(dt)
         
+        for astero in asteroids:
+            if player.collides_with(astero):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
+
 if __name__ == "__main__":
     main()
